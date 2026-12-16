@@ -1,63 +1,50 @@
-# Hướng dẫn cài đặt và chạy Server trên Windows 10/11
+# Hướng dẫn cài đặt & chạy Server (Windows 10/11)
 
-## 1. Cài đặt môi trường (Git, Python & Cloudflared)
-
-Mở **PowerShell** (hoặc **Command Prompt**) và chạy lần lượt các lệnh sau bằng công cụ `winget` có sẵn trên Windows 10/11:
+## 1. Cài đặt môi trường (PowerShell / CMD)
+Mở **PowerShell** và chạy lệnh sau để cài đặt **Git**, **Python** và **Cloudflare Tunnel (`cloudflared`)** cho máy chưa có sẵn:
 
 ```powershell
-# Cài đặt Git
 winget install --id Git.Git -e --source winget
-
-# Cài đặt Python 3.11
 winget install --id Python.Python.3.11 -e --source winget
-
-# Cài đặt Cloudflare Tunnel (cloudflared)
 winget install --id Cloudflare.cloudflared -e --source winget
 ```
-
-> **Lưu ý:** Sau khi cài đặt xong, hãy **đóng và mở lại** cửa sổ PowerShell/CMD để hệ thống nhận diện các lệnh `git`, `python` và `cloudflared`.
+> **Lưu ý:** Tắt và mở lại cửa sổ PowerShell sau khi cài xong để hệ thống nhận diện các lệnh mới.
 
 ---
 
-## 2. Tải mã nguồn và cài đặt thư viện
-
-Chạy các lệnh sau để clone repository từ GitHub về máy và cài đặt các gói phụ thuộc:
+## 2. Tải source code & Cài thư viện
 
 ```powershell
-# Clone dự án về máy
 git clone https://github.com/QUANPHAM-banyan/esp32s3.git
-
-# Di chuyển vào thư mục server
 cd esp32s3\server
 
-# Cài đặt thư viện Python
+python -m venv venv
+.\venv\Scripts\activate
 pip install -r requirements.txt
 ```
-
-*(Tùy chọn - Nếu muốn bật tính năng AI nhận diện người qua camera, cài thêm lệnh dưới đây)*:
+*(Tùy chọn — chỉ chạy nếu muốn bật nhận diện người YOLO):*
 ```powershell
 pip install ultralytics opencv-python numpy torch
 ```
 
 ---
 
-## 3. Chạy Server
+## 3. Chạy Server & Cloudflare Tunnel
 
-Tại thư mục `esp32s3\server`, khởi chạy server bằng lệnh:
-
+**Cửa sổ 1 — Chạy Flask Server (cổng 5555):**
 ```powershell
+cd esp32s3\server
+.\venv\Scripts\activate
 python app.py
 ```
-*(Ghi chú: File `server.py` trong repo là bản cũ chỉ để tham khảo, file chạy chính thức là `app.py` ở cổng mặc định **5555**. Nếu bạn vẫn muốn chạy bản cũ, hãy thay bằng `python server.py`)*.
+*(Ghi chú: File `app.py` là server chính; `server.py` chỉ là bản cũ để tham khảo).*
 
-Kiểm tra server hoạt động bằng cách mở trình duyệt và truy cập: `http://localhost:5555`
-
----
-
-## 4. Kết nối Cloudflare Tunnel
-
-Mở một cửa sổ **PowerShell/CMD mới** (chạy với quyền **Administrator**) để cài đặt dịch vụ Tunnel bằng Token đã có sẵn từ Cloudflare Dashboard:
-
-```powershell
-cloudflared.exe service install <DÁN_TOKEN_CỦA_BẠN_VÀO_ĐÂY>
-```
+**Cửa sổ 2 — Kích hoạt Cloudflare Tunnel:**
+* **Chạy nhanh (lấy link tạm thời):**
+  ```powershell
+  cloudflared tunnel --url http://localhost:5555
+  ```
+* **Hoặc chạy bằng Token (nếu đã cấu hình tên miền trên Cloudflare Zero Trust):**
+  ```powershell
+  cloudflared tunnel run --token <DAN_TOKEN_CUA_BAN_VAO_DAY>
+  ```
